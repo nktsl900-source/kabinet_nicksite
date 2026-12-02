@@ -51,6 +51,7 @@ async function put(user: string, key: string, data: any) {
 }
 
 Deno.serve(async (req) => {
+  if (req.headers.get("x-cron-secret") !== Deno.env.get("CRON_SECRET")) return new Response("forbidden", { status: 403 });
   const test = new URL(req.url).searchParams.get("test");
   const r = await fetch(`${URL_}/rest/v1/kv?key=eq.push&select=user_id,data`, { headers: H });
   const rows = await r.json();
