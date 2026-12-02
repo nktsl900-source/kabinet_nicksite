@@ -13,7 +13,7 @@ const hmMinus = (tm: string, m: number) => { const [a, b] = tm.split(":").map(Nu
 
 // deno-lint-ignore no-explicit-any
 function remindersFor(S: any, d: string) {
-  const N = Object.assign({ tasks: true, atStart: true, lead: 0, morning: { on: true, tm: "10:00" }, evening: { on: true, tm: "22:00" }, habits: { on: false, tm: "21:00" }, warm: { on: false, tm: "19:00" }, doctor: { on: true, tm: "19:00" } }, S.notif || {});
+  const N = Object.assign({ tasks: true, atStart: true, lead: 0, morning: { on: true, tm: "10:00" }, evening: { on: true, tm: "22:00" }, habits: { on: false, tm: "21:00" }, warm: { on: false, tm: "19:00" }, doctor: { on: true, tm: "19:00" }, water: { on: true, from: "10:00", to: "22:00", every: 120 }, visit: { on: true, tm: "15:00" } }, S.notif || {});
   // deno-lint-ignore no-explicit-any
   const out: any[] = [], tom = addDays(d, 1), tasks = S.tasks || [], habits = S.habits || [], hlog = S.hlog || {};
   // deno-lint-ignore no-explicit-any
@@ -34,6 +34,8 @@ function remindersFor(S: any, d: string) {
   // deno-lint-ignore no-explicit-any
   if (N.habits.on) { const hs = habits.filter((h: any) => habOn(h, d) && !hlog[h.id + "|" + d]); if (hs.length) out.push({ id: "h", at: N.habits.tm, title: "Привычки на сегодня", body: "Не отмечено: " + hs.map((h: any) => h.t).join(", ") }); }
   if (N.warm.on && !(S.warm && S.warm[d])) out.push({ id: "w", at: N.warm.tm, title: "Разминка английского", body: "10 минут: карточки, фраза и аудирование" });
+  if (N.water.on) { const wn = (S.health && S.health.water && S.health.water.d === d) ? S.health.water.n : 0; if (wn < 8) { const m = (x: string) => { const [a, b] = x.split(":").map(Number); return a * 60 + b; }; const ev = Math.max(30, +N.water.every || 120); for (let x = m(N.water.from); x <= m(N.water.to); x += ev) { const at = `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; out.push({ id: "v|" + at, at, title: "Выпей стакан воды", body: `Сегодня: ${wn} из 8 стаканов` }); } } }
+  if (N.visit.on && S.lastSeen !== d) out.push({ id: "s", at: N.visit.tm, title: "Ты сегодня ещё не заходил", body: "Загляни в кабинет: отметь дела и привычки." });
   // deno-lint-ignore no-explicit-any
   if (N.doctor.on) ((S.health && S.health.doctors) || []).forEach((x: any, i: number) => { if (x.d === tom) out.push({ id: `d|${i}|${x.d}`, at: N.doctor.tm, title: "Завтра к врачу", body: x.t + (x.tm ? " в " + x.tm : "") }); });
   return out;

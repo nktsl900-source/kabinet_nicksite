@@ -1119,7 +1119,7 @@ function cabMin(){
 var VAPID_PUB='BMpxko66AizX45cAfgkFgFVB5ad8FHQJ4kNM9u1qNooGDWpVeCz5KjFQ8Dyk5WOJlCzHP1n2C27_1dXGD6p_FCk';
 var LEADS=[['','как в настройках'],['-1','не напоминать'],['0','в момент начала'],['5','за 5 мин'],['10','за 10 мин'],['15','за 15 мин'],['30','за 30 мин'],['60','за 1 час'],['120','за 2 часа'],['1440','за день']];
 var DLEADS=[[0,'только в момент начала'],[5,'за 5 мин'],[10,'за 10 мин'],[15,'за 15 мин'],[30,'за 30 мин'],[60,'за 1 час'],[120,'за 2 часа']];
-function notifInit(){var N=S.notif||{};var D={tasks:true,atStart:true,lead:0,morning:{on:true,tm:'10:00'},evening:{on:true,tm:'22:00'},habits:{on:false,tm:'21:00'},warm:{on:false,tm:'19:00'},doctor:{on:true,tm:'19:00'}};
+function notifInit(){var N=S.notif||{};var D={tasks:true,atStart:true,lead:0,morning:{on:true,tm:'10:00'},evening:{on:true,tm:'22:00'},habits:{on:false,tm:'21:00'},warm:{on:false,tm:'19:00'},doctor:{on:true,tm:'19:00'},water:{on:true,from:'10:00',to:'22:00',every:120},visit:{on:true,tm:'15:00'}};
   for(var k in D)if(N[k]==null)N[k]=D[k];S.notif=N;return N;}
 function hmMinus(tm,m){var p=tm.split(':');var x=(+p[0])*60+(+p[1])-m;var day=0;while(x<0){x+=1440;day--;}return {tm:String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0'),day:day};}
 function remindersFor(d){var N=notifInit(),out=[],tom=iso(addDays(new Date(d+'T12:00:00'),1));
@@ -1131,6 +1131,8 @@ function remindersFor(d){var N=notifInit(),out=[],tom=iso(addDays(new Date(d+'T1
   if(N.evening.on){var tn=S.tasks.filter(function(t){return t.date===tom;}).length;out.push({id:'e',at:N.evening.tm,title:'Заполни план на завтра',body:tn?'На завтра уже '+tn+' дел. Проверь и добавь главное.':'На завтра пока ничего нет.'});}
   if(N.habits.on){var hs=S.habits.filter(function(h){return habOn(h,d)&&!S.hlog[h.id+'|'+d];});if(hs.length)out.push({id:'h',at:N.habits.tm,title:'Привычки на сегодня',body:'Не отмечено: '+hs.map(function(h){return h.t;}).join(', ')});}
   if(N.warm.on&&!(S.warm&&S.warm[d]))out.push({id:'w',at:N.warm.tm,title:'Разминка английского',body:'10 минут: карточки, фраза и аудирование'});
+  if(N.water.on){var wn=(S.health.water&&S.health.water.d===d)?S.health.water.n:0;if(wn<WATER_NORM){var fm=tmDiff('00:00',N.water.from),tom2=tmDiff('00:00',N.water.to),ev=Math.max(30,+N.water.every||120);for(var x=fm;x<=tom2;x+=ev){var at=String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');out.push({id:'v|'+at,at:at,title:'Выпей стакан воды',body:'Сегодня: '+wn+' из '+WATER_NORM+' стаканов'});}}}
+  if(N.visit.on&&S.lastSeen!==d)out.push({id:'s',at:N.visit.tm,title:'Ты сегодня ещё не заходил',body:'Загляни в кабинет: отметь дела и привычки.'});
   if(N.doctor.on)(S.health.doctors||[]).forEach(function(x,i){if(x.d===tom)out.push({id:'d|'+i+'|'+x.d,at:N.doctor.tm,title:'Завтра к врачу',body:x.t+(x.tm?' в '+x.tm:'')});});
   return out;}
 var NSENT={};try{NSENT=JSON.parse(localStorage.getItem('nsent')||'{}');}catch(e){}
@@ -1166,6 +1168,8 @@ function notifPanel(){var N=notifInit(),st=notifStatus();
    boolRow('notif.habits.on','Неотмеченные привычки','Придёт, только если что-то не отмечено',tmIn('notif.habits.tm',N.habits.tm))+
    boolRow('notif.warm.on','Разминка английского','Если сегодня ещё не делал',tmIn('notif.warm.tm',N.warm.tm))+
    boolRow('notif.doctor.on','Запись к врачу','Накануне визита',tmIn('notif.doctor.tm',N.doctor.tm))+
+   boolRow('notif.water.on','Выпить воды','Пока не выпита норма за день','<span class="row" style="gap:6px;font-size:14px">каждые<select class="inp" data-p="notif.water.every" data-num="1" style="flex:none;width:auto">'+[[60,'1 ч'],[90,'1,5 ч'],[120,'2 ч'],[180,'3 ч']].map(function(o){return '<option value="'+o[0]+'"'+(+N.water.every===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>с'+tmIn('notif.water.from',N.water.from)+'до'+tmIn('notif.water.to',N.water.to)+'</span>')+
+   boolRow('notif.visit.on','Ты сегодня ещё не заходил','Придёт, только если сайт сегодня не открывал',tmIn('notif.visit.tm',N.visit.tm))+
    '</div>');}
 var NOTIF_A={
  cabRange:function(e){CAB.range=+e.dataset.n;},
@@ -1761,7 +1765,7 @@ V.hero=function(){if(isMin())return cabMin();
 };
 
 /* ---------- отрисовка ---------- */
-function render(){if(S&&S.style){try{if(localStorage.getItem('style')!==S.style){localStorage.setItem('style',S.style);themeApply();}}catch(e){}}if(S&&S.theme&&THI){try{if(localStorage.getItem('theme')!==S.theme){localStorage.setItem('theme',S.theme);themeBtnSet();}}catch(e){}}
+function render(){if(S&&S.lastSeen!==TD&&USER){S.lastSeen=TD;setTimeout(save,500);}if(S&&S.style){try{if(localStorage.getItem('style')!==S.style){localStorage.setItem('style',S.style);themeApply();}}catch(e){}}if(S&&S.theme&&THI){try{if(localStorage.getItem('theme')!==S.theme){localStorage.setItem('theme',S.theme);themeBtnSet();}}catch(e){}}
   var r=route();
   document.getElementById('app').innerHTML=V[r]()+(isMin()?'':
    '<div class="foot"><span>Синхронизация: <span id="sync">'+esc(SYNC)+'</span></span><button class="mini" data-a="backup">Скачать резервную копию</button><label class="mini" style="cursor:pointer">Восстановить из копии<input type="file" accept=".json,application/json" data-up="restore" hidden></label><button class="mini" data-a="reset">Начать с нуля</button><button class="mini" data-a="logout">Выйти</button></div>');
