@@ -548,7 +548,7 @@ html[data-season=yes] .copy180 h1{font-size:clamp(28px,4vw,44px);color:inherit;m
 .days180{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;margin:15px 0}
 .date180{display:grid;place-items:center;aspect-ratio:1;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:inherit;cursor:pointer;min-width:0;padding:0}
 .date180.marked{background:#ffda50;color:#242821;border-color:#ffda50}
-.date180.current{outline:2px solid var(--ink);outline-offset:1px}
+.date180.current{position:relative;font-weight:800;border-color:transparent}.date180.current:after{content:"";position:absolute;bottom:8%;width:5px;height:5px;border-radius:50%;background:currentColor}
 .date180:disabled{opacity:.42;cursor:default}
 .check180{justify-content:flex-start;background:none;color:var(--ink);border:0;border-bottom:1px solid var(--line);width:100%;text-align:left;padding:13px 0;margin:0;font:inherit;cursor:pointer;overflow-wrap:anywhere}
 .check180 span{width:32px;flex:none}
@@ -584,10 +584,21 @@ html[data-season=yes] .title180 h1{font:750 clamp(28px,4vw,38px)/1.2 var(--font)
 .tabs180{margin-bottom:18px}.tabs180 button{background:var(--panel)}.goals180{grid-template-columns:repeat(2,minmax(0,1fr))}.goals180>:only-child{grid-column:1/-1}
 .goals180 .phaseForm{grid-template-columns:1fr}.goals180 h2{margin:0}.goals180 details{border-top:1px solid var(--line)}.goals180 form,.goals180 .li{flex-wrap:wrap}
 .character180{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:stretch}
-.portrait180{position:relative;display:grid;place-items:center;min-height:290px;flex:1;border-radius:18px;background:radial-gradient(ellipse at 50% 91%,#bf902755 0 10%,transparent 11%),linear-gradient(145deg,#fff3bd,#ffcf50)}
-[data-theme=night] .portrait180{background:radial-gradient(ellipse at 50% 85%,#ffce5466,transparent 58%),linear-gradient(135deg,#363c50,#242838)}
+.portrait180{position:relative;display:grid;place-items:center;min-height:290px;flex:1;border-radius:18px;background:linear-gradient(160deg,#f6f5f0,#e5e8df)}
+[data-theme=night] .portrait180{background:linear-gradient(155deg,#303641,#232833)}
 .portrait180 img{position:absolute;height:88%;image-rendering:pixelated}.character180 .line180{margin:5px 0}.meter180{background:var(--panel2);height:9px;border-radius:10px;overflow:hidden}.meter180 i{display:block;height:100%;background:#ffcf32;border-radius:inherit}.skill180{margin:3px 0}.fold180{margin-top:16px}.fold180 summary{font-size:17px}.layout180 small{color:var(--muted)}
 @media(max-width:760px){.layout180{grid-template-columns:minmax(0,1fr)}.week180{gap:3px}.week180 button{font-size:12px;border-radius:9px}.title180{margin:18px 0}.title180 span{font-size:12px}.portrait180{min-height:225px}.layout180 .sunBtn{font-size:13px;padding:10px}.layout180 h2{font-size:20px}}
+
+@media(max-width:820px){
+ html[data-season=yes] #app:is([data-page=home],[data-page=week],[data-page=goals],[data-page=hero]){
+   display:flow-root;padding-top:env(safe-area-inset-top,0px);
+   padding-bottom:calc(82px + env(safe-area-inset-bottom,0px));
+ }
+ html[data-season=yes] #app>.title180{margin-top:16px}
+}
+html[data-season=yes] .ach .ai{border:0;border-radius:14px;background:var(--panel);color:var(--muted)}
+html[data-season=yes] .ach.on .ai{background:linear-gradient(145deg,#ffe993,#ffcc39);color:#322b1c;box-shadow:0 2px 0 #d9ae24}
+html[data-season=yes] .ach:not(.on) .ai{box-shadow:inset 0 0 0 1px var(--line)}
 </style>
 </head>
 <body>
@@ -1008,13 +1019,58 @@ function checkAch(){
   if(S.health.water.n>=8)S.cnt.water[TD]=1;
   ACH.forEach(function(a){var id=achId(a);if(S.ach[id])return;var r=a[5]();if(r[0]>=r[1]){S.ach[id]=TD;S.stars.bal+=a[4];S.stars.day[TD]=(S.stars.day[TD]||0)+a[4];toast('Ачивка «'+a[2]+'»! +'+a[4]+' ★');}});
 }
+function badge180(a){
+ const glyphs=[
+ 'M6 20V4l13 4-13 5',
+ 'M4 13l5 5L20 6M3 7h5M16 17h5M18.5 14.5v5',
+ 'M4 9l8-5 8 5v8l-8 4-8-4zM4 9l8 5 8-5M12 14v7M8 6l8 5',
+ 'M20 12a8 8 0 1 1-8-8M16 12a4 4 0 1 1-4-4M12 12L21 3M17 3v4h4',
+ 'M4 12l5 5L20 6M20 12a8 8 0 1 1-8-8',
+ 'M6 5h12v5a6 6 0 0 1-12 0zM6 7H3q0 6 4 6M18 7h3q0 6-4 6M12 16v4M8 20h8',
+ 'M18 4H6v16h12zM9 9h6M9 12h4M9 16h3',
+ 'M3 16l18-6M6 15l3 5M18 11l-2 9M6 7h6M9 4v6',
+ 'M3 13q6 1 9-5 4-6 7 0l3 1-3 2q-2 10-13 7zM8 14l5-3',
+ 'M3 16h18M6 20h12M7 16a5 5 0 0 1 10 0M12 4v3M4 8l2 2M20 8l-2 2',
+ 'M19 15A8 8 0 0 1 9 5a8 8 0 1 0 10 10M17 3v6M14 6h6',
+ 'M12 21v-9M12 16Q2 16 3 6q9 0 9 10M12 12Q12 3 21 3q0 9-9 9',
+ 'M2 12l5 5L17 6M11 16l2 2 9-11',
+ 'M12 7Q7 4 3 5v14q5-1 9 2 4-3 9-2V5q-5-1-9 2v14',
+ 'M5 4h14v16H5zM9 4v16M12 8h4M12 12h3',
+ 'M6 3h12v18l-6-4-6 4zM9 9l2 2 4-4',
+ 'M4 5v14M8 5v14M12 7v12M16 6l4 13M2 20h20',
+ 'M8 7h8q4 0 5 10 0 5-6-1H9q-6 6-6 1Q4 7 8 7M6 12h4M8 10v4M16 11h.2M18 13h.2',
+ 'M3 10l9-5 9 5-9 5zM7 13v4q5 4 10 0v-4M21 10v7',
+ 'M4 20l1-5L17 3l4 4L9 19zM14 6l4 4',
+ 'M3 5h14v11H9l-5 4v-4H3zM7 9h6M7 12h4M20 8v11',
+ 'M5 5h14v16H5zM9 3h6v4H9zM8 14l3 3 5-6',
+ 'M12 8C1 3 0 21 12 21S23 3 12 8M12 8V3M8 5l4 3 4-3',
+ 'M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 6V3M9 3h6M12 10v4l3 1',
+ 'M6 3h12M6 21h12M7 3q0 6 5 9-5 3-5 9M17 3q0 6-5 9 5 3 5 9M9 18h6',
+ 'M10 17V4l9 3v4l-9-3M10 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
+ 'M8 17V6l12-3v11M8 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 14a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 10l12-3',
+ 'M12 3Q5 12 5 15a7 7 0 0 0 14 0q0-3-7-12M9 15l2 2',
+ 'M12 21Q-2 10 5 5q4-3 7 1 3-4 7-1 7 5-7 16M5 12h4l2-3 2 6 2-3h4',
+ 'M4 12q0-6 10-5l4-3v5l3 2v5h-3l-2 4h-3v-2H9v2H6l-1-5-3-2M9 10h4M16 12h.2',
+ 'M12 3v9h9a9 9 0 1 1-9-9M16 3v5h5q-1-4-5-5',
+ 'M12 3v18a9 9 0 0 1 0-18M15 4q10 8 0 16',
+ 'M3 8h18v12H3zM8 8V4h8v4M3 12h18M12 11v4',
+ 'M3 9l9-6 9 6zM6 12v6M12 12v6M18 12v6M3 21h18',
+ 'M3 14l7-4-1-7 3-1 3 7 6-1v3l-6 3-1 6-2 1-2-6-6 2z',
+ 'M5 3h14v18H5zM16 11a4 4 0 1 1-8 0 4 4 0 1 1 8 0M8 11h8M12 7v8M9 18h6',
+ 'M4 17l8-7 8 7M4 11l8-7 8 7',
+ 'M3 7l5 4 4-7 4 7 5-4-2 11H5zM6 21h12',
+ 'M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9Q2 8 6 4q4-3 6 5 2-8 6-5 4 4-6 5'
+ ];
+ return '<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyphs[ACH.indexOf(a)]+'"/></svg>';
+}
+
 function achHtml(){
   var got=ACH.filter(function(a){return S.ach[achId(a)];}).length;
   var earned=ACH.reduce(function(s,a){return s+(S.ach[achId(a)]?a[4]:0);},0);
   var cats=[];ACH.forEach(function(a){if(cats.indexOf(a[0])<0)cats.push(a[0]);});
   return pn('s12','Ачивки','c-pink',got+' из '+ACH.length+' · заработано '+earned+' ★',cats.map(function(c){
     return '<div class="grp">'+c+'</div><div class="achs">'+ACH.filter(function(a){return a[0]===c;}).map(function(a){var on=S.ach[achId(a)];var r=on?[1,1]:a[5]();var p=Math.min(100,Math.round(Math.max(0,r[0])/r[1]*100));
-      return '<div class="ach'+(on?' on':'')+'"><b class="ai">'+a[1]+'</b><div class="at"><b>'+a[2]+'</b><span class="muted">'+a[3]+'</span>'+(on?'<span class="c-green" style="font-size:16px">получено '+fmtDate(on)+'</span>':'<span class="bar" style="height:8px"><i style="width:'+p+'%;background:var(--pink)"></i></span><span class="muted" style="font-size:15px">'+Math.min(r[0],r[1])+' / '+r[1]+'</span>')+'</div><span class="ar">+'+a[4]+' ★</span></div>';}).join('')+'</div>';}).join(''));
+      return '<div class="ach'+(on?' on':'')+'"><b class="ai">'+(seasonMode()?badge180(a):a[1])+'</b><div class="at"><b>'+a[2]+'</b><span class="muted">'+a[3]+'</span>'+(on?'<span class="c-green" style="font-size:16px">получено '+fmtDate(on)+'</span>':'<span class="bar" style="height:8px"><i style="width:'+p+'%;background:var(--pink)"></i></span><span class="muted" style="font-size:15px">'+Math.min(r[0],r[1])+' / '+r[1]+'</span>')+'</div><span class="ar">+'+a[4]+' ★</span></div>';}).join('')+'</div>';}).join(''));
 }
 
 /* ---------- помодоро ---------- */
@@ -1218,7 +1274,7 @@ function seasonHome(){
     return '<div class="habitRow180"><button class="check180" data-a="hab" data-k="'+esc(key)+'" data-stat="'+esc(h.stat)+'" aria-pressed="'+on+'"><span class="date180 '+(on?'marked':'')+'">'+(on?'✓':'')+'</span>'+esc(h.t)+'</button><button class="mini" data-focus180="'+esc(h.id)+'">'+esc(areaName(h))+' ↗</button></div>'
   }).join('');
   var tasks=S.tasks.filter(function(t){return t.date===TD}).sort(taskSort);
-  return '<div class="line180"><b class="brand180"><i>✳</i> Проект 180</b><button class="mini" data-a="setStyle" data-s="'+(document.documentElement.dataset.theme==='day'?'sunset':'sunrise')+'">Сменить тему ◐</button></div>'+
+  return '<div class="line180"><b class="brand180"><i><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></i> Проект 180</b><button class="mini" data-a="setStyle" data-s="'+(document.documentElement.dataset.theme==='day'?'sunset':'sunrise')+'">Сменить тему ◐</button></div>'+
   '<section class="banner180"><div class="land180"><i></i><i></i><i></i></div><div class="copy180"><a href="#goals">Этап '+(list.indexOf(stage)+1)+' из 3 · Изменить ↗</a><h1>'+esc(stage[0])+'</h1>'+[stage[3],stage[4]].filter(Boolean).map(esc).join(' · ')+'<progress max="100" value="'+percent+'"></progress><b>'+label+'</b></div></section>'+
   '<div class="cols180"><section class="pn"><div class="line180"><h2>Сегодня</h2><button class="mini" id="areas180">Мои сферы ↗</button></div><small>'+DAYFULL[TODAY.getDay()]+', '+TODAY.getDate()+' '+MONTHS[TODAY.getMonth()]+'</small>'+
   (rows||'<button class="mini" onclick="document.getElementById(&quot;areas180&quot;).click()">Выбрать привычки</button>')+
@@ -2020,6 +2076,7 @@ function render(){
   if(S&&!S.seasonDesign1){S.seasonDesign1=true;S.style='season';S.theme='day';}
 if(S&&S.lastSeen!==TD&&USER){S.lastSeen=TD;setTimeout(save,500);}if(S&&S.style){try{if(localStorage.getItem('style')!==S.style){localStorage.setItem('style',S.style);themeApply();}}catch(e){}}if(S&&S.theme&&THI){try{if(localStorage.getItem('theme')!==S.theme){localStorage.setItem('theme',S.theme);themeBtnSet();}}catch(e){}}
   var r=route();
+  document.getElementById('app').dataset.page=r;
   document.getElementById('app').innerHTML=V[r]()+(isMin()?'':
    '<div class="foot"><span>Синхронизация: <span id="sync">'+esc(SYNC)+'</span></span><button class="mini" data-a="backup">Скачать резервную копию</button><label class="mini" style="cursor:pointer">Восстановить из копии<input type="file" accept=".json,application/json" data-up="restore" hidden></label><button class="mini" data-a="reset">Начать с нуля</button><button class="mini" data-a="logout">Выйти</button></div>');
   document.querySelectorAll('details.fold180').forEach((el,i)=>el.open=!!expanded[i]);navHtml();headerStats();
